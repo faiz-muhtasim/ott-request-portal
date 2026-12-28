@@ -91,7 +91,7 @@ The developer wants you to code while they review and learn. Follow this workflo
 2. **Keep the scope focused.** Implement the smallest coherent feature that satisfies the request. Do not build the entire application in one pass.
 3. **State your plan briefly.** Before a multi-file or non-trivial change, list the intended changes and any assumptions. Ask a question only when a missing decision blocks safe implementation. Otherwise use a conservative assumption and document it.
 4. **Implement.** Write readable code with meaningful names. Add comments only when they explain why something non-obvious is done.
-5. **Verify.** Run relevant tests, linters, formatters, migrations checks, or syntax checks that are available. Do not install packages or run destructive commands without a clear need. Report exactly what was and was not checked.
+5. **Verify.** Run relevant tests, linters, formatters, migrations checks, or syntax checks that are available. Do not install packages or run destructive commands without a clear need. Using `sudo` is permitted when needed for necessary Ubuntu system setup (such as `python3-venv` or `postgresql`); explain what is being installed and keep changes minimal. Report exactly what was and was not checked.
 6. **Teach through the implementation.** After coding, explain:
    - what changed and why;
    - the important concepts the developer should understand;
