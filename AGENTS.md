@@ -169,8 +169,8 @@ Do not invent answers or quietly lock the project into these decisions:
 
 - External movie/TV catalog provider and its licensing/attribution requirements.
 - Email provider and notification delivery configuration.
-- Authentication mechanism and frontend/backend origin arrangement.
-- Whether registration request approval and final account creation use one page or separate pages.
+- Authentication mechanism and frontend/backend origin arrangement. *(Decided: Django session-based authentication with `HttpOnly`, `SameSite=Lax` cookies and CSRF protection; frontend served same-origin in local development.)*
+- Whether registration request approval and final account creation use one page or separate pages. *(Decided: No invitation link flow — applicants enter full name, email, and password during registration, verify their email via OTP, and can log in once the administrator approves and activates their account.)*
 - Exact content status workflow and whether duplicate requests are merged into one title-level record with multiple user requesters.
 - Automated detection of content in the private OTT library.
 - Production deployment and reverse-proxy arrangement.

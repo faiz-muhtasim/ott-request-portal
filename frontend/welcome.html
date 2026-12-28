@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome — Faiz Flix</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/registration.css" />
+  </head>
+  <body>
+    <div class="cinema-backdrop" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <header class="auth-nav">
+        <a href="welcome.html" class="brand-link" aria-label="Faiz Flix home">
+          <span class="brand-mark">
+            <span class="brand-faiz">FAIZ</span><span class="brand-flix">FLIX</span>
+          </span>
+          <span class="brand-badge">Private Library</span>
+        </a>
+        <button id="logout-btn" type="button" class="auth-nav-link" style="cursor: pointer;">
+          Log out
+        </button>
+      </header>
+
+      <main class="auth-main">
+        <section class="card welcome-card" aria-labelledby="welcome-heading">
+          <header class="card-header">
+            <h1 id="welcome-heading">Loading...</h1>
+            <p id="welcome-email" class="subtitle"></p>
+          </header>
+
+          <div id="welcome-actions" class="form-stack" hidden>
+            <div class="action-grid" aria-label="Quick navigation">
+              <a href="wishlist.html" class="action-card">
+                <span class="action-card-eyebrow">Your List</span>
+                <h2>My Wishlist</h2>
+                <p>Track your requested movies, TV series, and availability status.</p>
+                <span class="action-card-cta">Open Wishlist &rarr;</span>
+              </a>
+
+              <a href="search.html" class="action-card action-card-primary">
+                <span class="action-card-eyebrow">Discover</span>
+                <h2>Search Catalog</h2>
+                <p>Find movies, TV series, and anime to request for Faiz Flix.</p>
+                <span class="action-card-cta">Explore Titles &rarr;</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/pages/welcome.js"></script>
+  </body>
+</html>

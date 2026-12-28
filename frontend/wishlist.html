@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Wishlist — Faiz Flix</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/search.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <a href="welcome.html" class="brand-link" aria-label="Faiz Flix home">
+            <span class="brand-mark">
+              <span class="brand-faiz">FAIZ</span><span class="brand-flix">FLIX</span>
+            </span>
+          </a>
+          <span class="brand-badge">My Wishlist</span>
+        </div>
+        <div class="topbar-actions">
+          <a href="welcome.html" class="btn btn-secondary">Home</a>
+          <a href="search.html" class="btn btn-primary" style="padding: 0.46rem 0.9rem; font-size: 0.85rem;">
+            Search Catalog
+          </a>
+          <a id="admin-nav-link" href="admin.html" class="btn btn-secondary" hidden>
+            Admin Studio
+          </a>
+          <span id="user-identity" class="identity-label"></span>
+          <button id="logout-btn" type="button" class="btn btn-secondary">
+            Log out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="search-main" id="wishlist-content" hidden>
+      <section class="search-hero" aria-labelledby="wishlist-heading">
+        <p class="eyebrow">Your Requests</p>
+        <h1 id="wishlist-heading">My Wishlist</h1>
+        <p class="studio-subtitle">
+          Track the movies and TV series you have requested and see when they become available on Faiz Flix.
+        </p>
+      </section>
+
+      <div class="filter-tabs" role="tablist" aria-label="Filter wishlist by status">
+        <button type="button" class="filter-tab active" data-status="">All</button>
+        <button type="button" class="filter-tab" data-status="PENDING">Pending</button>
+        <button type="button" class="filter-tab" data-status="AVAILABLE">Available</button>
+        <button type="button" class="filter-tab" data-status="CANCELLED">Cancelled</button>
+      </div>
+
+      <div
+        id="status-banner"
+        class="alert"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <section id="wishlist-grid" class="results-grid" aria-live="polite"></section>
+
+      <div id="empty-state" class="empty-panel" hidden>
+        <h2 id="empty-title">Your wishlist is empty</h2>
+        <p id="empty-subtitle">
+          Search the catalog to add unavailable movies, TV series, or anime.
+        </p>
+        <div style="margin-top: 1.25rem;">
+          <a href="search.html" class="btn btn-primary" style="text-decoration: none;">
+            Search Catalog
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="js/pages/wishlist.js"></script>
+  </body>
+</html>

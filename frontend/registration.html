@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request Access — Faiz Flix</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/registration.css" />
+  </head>
+  <body>
+    <div class="cinema-backdrop" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <header class="auth-nav">
+        <a href="login.html" class="brand-link" aria-label="Faiz Flix home">
+          <span class="brand-mark">
+            <span class="brand-faiz">FAIZ</span><span class="brand-flix">FLIX</span>
+          </span>
+          <span class="brand-badge">Private Library</span>
+        </a>
+        <a href="login.html" class="auth-nav-link">Sign In</a>
+      </header>
+
+      <main class="auth-main">
+        <section class="card registration-card" aria-labelledby="page-title">
+          <header class="card-header">
+            <p class="eyebrow">Join Faiz Flix</p>
+            <h1 id="page-title">Request Access</h1>
+            <p class="subtitle">
+              Create your profile and verify your email. Once approved by the
+              administrator, you can sign in and request titles.
+            </p>
+          </header>
+
+          <ol class="step-indicator" aria-label="Registration steps">
+            <li id="step-dot-1" class="step active" aria-current="step">
+              <span class="step-num">1</span>
+              <span>Your details</span>
+            </li>
+            <li id="step-dot-2" class="step">
+              <span class="step-num">2</span>
+              <span>Verify email</span>
+            </li>
+          </ol>
+
+          <div
+            id="status-banner"
+            class="alert"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <!-- Stage 1: Full name, email & password -->
+          <form id="request-otp-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="full-name">Full name</label>
+              <input
+                id="full-name"
+                name="full_name"
+                type="text"
+                autocomplete="name"
+                maxlength="255"
+                required
+                placeholder="e.g. Ayesha Rahman"
+              />
+              <p class="field-error" id="full-name-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="email">Personal email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                required
+                placeholder="you@example.com"
+              />
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="At least 8 characters"
+              />
+              <p class="field-error" id="password-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="password-confirm">Confirm password</label>
+              <input
+                id="password-confirm"
+                name="password_confirm"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                placeholder="Re-enter your password"
+              />
+              <p class="field-error" id="password-confirm-error" hidden></p>
+            </div>
+
+            <button id="send-otp-btn" type="submit" class="btn btn-primary">
+              <span class="btn-label">Send OTP</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+
+            <p class="auth-footer-link">
+              Already approved?
+              <a href="login.html" class="btn-link">Sign in</a>
+            </p>
+          </form>
+
+          <!-- Stage 2: OTP verification -->
+          <form id="verify-otp-form" class="form-stack" novalidate hidden>
+            <p class="verify-hint">
+              Enter the 6-digit verification code sent to
+              <strong id="verify-email-display"></strong>.
+            </p>
+
+            <div class="field">
+              <label for="otp">Verification code</label>
+              <input
+                id="otp"
+                name="otp"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                pattern="\d{6}"
+                required
+                placeholder="••••••"
+                class="otp-input"
+              />
+              <p class="field-error" id="otp-error" hidden></p>
+            </div>
+
+            <button id="verify-otp-btn" type="submit" class="btn btn-primary">
+              <span class="btn-label">Verify</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+
+            <div class="secondary-actions">
+              <button id="resend-otp-btn" type="button" class="btn btn-link">
+                Resend OTP
+              </button>
+              <button id="edit-details-btn" type="button" class="btn btn-link">
+                Change email
+              </button>
+            </div>
+          </form>
+
+          <!-- Completion state -->
+          <div id="registration-complete" class="complete-state" hidden>
+            <div class="complete-icon" aria-hidden="true">&#10003;</div>
+            <h2>Email verified</h2>
+            <p id="complete-message">
+              Your email has been verified. Your registration is awaiting administrator approval.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/pages/registration.js"></script>
+  </body>
+</html>

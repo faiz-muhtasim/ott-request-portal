@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Studio — Faiz Flix</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span class="brand-mark">
+            <span class="brand-faiz">FAIZ</span><span class="brand-flix">FLIX</span>
+          </span>
+          <span class="brand-badge">Admin Studio</span>
+        </div>
+        <div class="topbar-actions">
+          <span id="admin-identity" class="identity-label"></span>
+          <button id="refresh-btn" type="button" class="btn btn-secondary">
+            Refresh
+          </button>
+          <button id="logout-btn" type="button" class="btn btn-secondary">
+            Log out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main" id="admin-content" hidden>
+      <div class="studio-hero">
+        <div>
+          <p class="eyebrow">Control Room</p>
+          <h1>Member Management</h1>
+          <p class="studio-subtitle">
+            Review access requests, monitor approved accounts, and manage Faiz Flix members.
+          </p>
+        </div>
+      </div>
+
+      <section class="stats-grid" aria-label="Summary metrics" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="stat-card">
+          <span class="stat-label">Pending Approvals</span>
+          <span id="stat-pending" class="stat-value">0</span>
+        </div>
+        <div class="stat-card stat-success">
+          <span class="stat-label">Approved Registrations</span>
+          <span id="stat-approved" class="stat-value">0</span>
+        </div>
+        <div class="stat-card stat-info">
+          <span class="stat-label">Registered Users</span>
+          <span id="stat-users" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Requested Titles</span>
+          <span id="stat-content" class="stat-value">0</span>
+        </div>
+      </section>
+
+      <div
+        id="status-banner"
+        class="alert"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <!-- A. Pending Approvals -->
+      <section class="card section-card" aria-labelledby="pending-heading">
+        <div class="section-header">
+          <h2 id="pending-heading">Pending Approvals</h2>
+          <span id="pending-count" class="count-pill">0</span>
+        </div>
+        <div id="pending-container" class="table-wrap"></div>
+      </section>
+
+      <!-- B. Approved Registrations -->
+      <section class="card section-card" aria-labelledby="approved-heading">
+        <div class="section-header">
+          <h2 id="approved-heading">Approved Registrations</h2>
+          <span id="approved-count" class="count-pill">0</span>
+        </div>
+        <div id="approved-container" class="table-wrap"></div>
+      </section>
+
+      <!-- C. Registered Users -->
+      <section class="card section-card" aria-labelledby="users-heading">
+        <div class="section-header">
+          <h2 id="users-heading">Registered Users</h2>
+          <span id="users-count" class="count-pill">0</span>
+        </div>
+        <div id="users-container" class="table-wrap"></div>
+      </section>
+
+      <!-- D. Content Requests & Availability -->
+      <section class="card section-card" aria-labelledby="content-heading">
+        <div class="section-header">
+          <h2 id="content-heading">Content Requests &amp; Availability</h2>
+          <span id="content-count" class="count-pill">0</span>
+        </div>
+
+        <form id="content-filter-form" class="row-actions" style="margin-bottom: 1rem;">
+          <input
+            id="content-search-input"
+            type="search"
+            placeholder="Search by title or requester..."
+            class="btn-secondary"
+            style="flex: 1 1 220px; text-align: left;"
+          />
+          <select id="content-type-filter" class="btn-secondary" aria-label="Filter by media type">
+            <option value="">All Types</option>
+            <option value="movie">Movies</option>
+            <option value="tv">TV Series</option>
+          </select>
+          <select id="content-availability-filter" class="btn-secondary" aria-label="Filter by availability">
+            <option value="">All Availability</option>
+            <option value="UNAVAILABLE">Unavailable</option>
+            <option value="AVAILABLE">Available</option>
+          </select>
+          <button type="submit" class="btn btn-secondary">Filter</button>
+        </form>
+
+        <div id="content-container" class="table-wrap"></div>
+      </section>
+    </main>
+
+    <!-- Native dialog showing users who requested a title -->
+    <dialog id="requesters-dialog" class="modal">
+      <div class="form-stack">
+        <h3 id="requesters-dialog-title">Requesters</h3>
+        <div id="requesters-dialog-body"></div>
+        <div class="modal-actions">
+          <button id="requesters-close-btn" type="button" class="btn btn-secondary">
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Native dialog for optional rejection reason -->
+    <dialog id="reject-dialog" class="modal">
+      <form id="reject-form" method="dialog" class="form-stack">
+        <h3>Reject registration</h3>
+        <p id="reject-target-text" class="modal-subtitle"></p>
+        <div class="field">
+          <label for="rejection-reason">Reason (optional)</label>
+          <textarea
+            id="rejection-reason"
+            rows="3"
+            maxlength="1000"
+            placeholder="Let the applicant know why their request was not approved."
+          ></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="reject-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button id="reject-confirm-btn" type="submit" class="btn btn-danger">
+            Confirm Reject
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="js/pages/admin.js"></script>
+  </body>
+</html>

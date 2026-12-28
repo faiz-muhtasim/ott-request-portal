@@ -17,6 +17,24 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _load_dotenv(env_path: Path) -> None:
+    """Load simple KEY=VALUE pairs from a local .env file without overriding existing env vars."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv(BASE_DIR / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -44,6 +62,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'accounts',
+    'catalog',
 ]
 
 MIDDLEWARE = [
@@ -133,11 +152,79 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-# Email
+# Email / SMTP configuration
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+#
+# Defaults to the console backend for safe local testing without SMTP credentials.
+# Set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend and the EMAIL_*
+# environment variables to enable real SMTP delivery.
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+_EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend',
+)
+_EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+_EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+_EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+_EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+_EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@example.com')
+ADMIN_NOTIFICATION_EMAIL = os.environ.get('ADMIN_NOTIFICATION_EMAIL', '')
+
+if _EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS = {
+        'default': {
+            'BACKEND': _EMAIL_BACKEND,
+            'OPTIONS': {
+                'host': _EMAIL_HOST,
+                'port': _EMAIL_PORT,
+                'username': _EMAIL_HOST_USER,
+                'password': _EMAIL_HOST_PASSWORD,
+                'use_tls': _EMAIL_USE_TLS,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': _EMAIL_BACKEND,
+        },
+    }
+
+
+# Session & CSRF cookie security
+# Local HTTP dev uses False; set DJANGO_COOKIE_SECURE=true in HTTPS production.
+_COOKIE_SECURE = os.environ.get('DJANGO_COOKIE_SECURE', 'false').lower() == 'true'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = _COOKIE_SECURE
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SECURE = _COOKIE_SECURE
+
+
+# Django REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'registration_request_otp': os.environ.get('THROTTLE_REQUEST_OTP', '10/hour'),
+        'registration_verify_otp': os.environ.get('THROTTLE_VERIFY_OTP', '20/hour'),
+        'login': os.environ.get('THROTTLE_LOGIN', '20/hour'),
     },
 }
+
+# Local frontend directory (served only when DEBUG=True in config/urls.py).
+FRONTEND_DIR = BASE_DIR.parent / 'frontend'
+
+# Base URL used in notification emails (e.g. link to login.html).
+PORTAL_BASE_URL = os.environ.get('PORTAL_BASE_URL', 'http://127.0.0.1:8000')
+
+# TMDB (The Movie Database) API configuration — backend only, never exposed to frontend.
+TMDB_API_KEY = os.environ.get('TMDB_API_KEY', '').strip()
+TMDB_BASE_URL = 'https://api.themoviedb.org/3'
+TMDB_IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500'
+TMDB_REQUEST_TIMEOUT = int(os.environ.get('TMDB_REQUEST_TIMEOUT', '10'))

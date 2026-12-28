@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — Faiz Flix</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/registration.css" />
+  </head>
+  <body>
+    <div class="cinema-backdrop" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <header class="auth-nav">
+        <a href="login.html" class="brand-link" aria-label="Faiz Flix home">
+          <span class="brand-mark">
+            <span class="brand-faiz">FAIZ</span><span class="brand-flix">FLIX</span>
+          </span>
+          <span class="brand-badge">Private Library</span>
+        </a>
+        <a href="registration.html" class="auth-nav-link">Request Access</a>
+      </header>
+
+      <main class="auth-main">
+        <section class="card registration-card" aria-labelledby="login-title">
+          <header class="card-header">
+            <p class="eyebrow">Member Access</p>
+            <h1 id="login-title">Sign In</h1>
+            <p class="subtitle">
+              Sign in with your approved email address to enter Faiz Flix.
+            </p>
+          </header>
+
+          <div
+            id="status-banner"
+            class="alert"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <form id="login-form" class="form-stack" novalidate>
+            <div class="field">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                required
+                placeholder="you@example.com"
+              />
+              <p class="field-error" id="email-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Enter your password"
+              />
+              <p class="field-error" id="password-error" hidden></p>
+            </div>
+
+            <button id="login-btn" type="submit" class="btn btn-primary">
+              <span class="btn-label">Sign In</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+
+            <p class="auth-footer-link">
+              New to Faiz Flix?
+              <a href="registration.html" class="btn-link">Request access</a>
+            </p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/pages/login.js"></script>
+  </body>
+</html>
