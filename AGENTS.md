@@ -174,6 +174,7 @@ Do not invent answers or quietly lock the project into these decisions:
 - Exact content status workflow and whether duplicate requests are merged into one title-level record with multiple user requesters.
 - Automated detection of content in the private OTT library.
 - Production deployment and reverse-proxy arrangement.
+- When decisions are taken, update this file (AGENTS.md) and keep track of the changes.
 
 When one of these decisions becomes necessary, explain the options briefly, recommend a sensible default, and ask for approval if the choice has security, cost, licensing, or significant architectural consequences.
 
