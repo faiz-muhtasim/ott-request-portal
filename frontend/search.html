@@ -20,8 +20,8 @@
           <span class="brand-badge">Catalog</span>
         </div>
         <div class="topbar-actions">
-          <a href="welcome.html" class="btn btn-secondary">Home</a>
-          <a href="wishlist.html" class="btn btn-secondary">My Wishlist</a>
+          <a id="home-nav-link" href="welcome.html" class="btn btn-secondary">Home</a>
+          <a id="wishlist-nav-link" href="wishlist.html" class="btn btn-secondary">My Wishlist</a>
           <a id="admin-nav-link" href="admin.html" class="btn btn-secondary" hidden>
             Admin Studio
           </a>
@@ -37,8 +37,8 @@
       <section class="search-hero" aria-labelledby="search-heading">
         <p class="eyebrow">Discover</p>
         <h1 id="search-heading">Find movies, TV series &amp; anime</h1>
-        <p class="studio-subtitle">
-          Search titles powered by our catalog integration. Availability and wishlist features are coming next.
+        <p id="search-subtitle" class="studio-subtitle">
+          Search titles and add unavailable ones to your wishlist, or see what is already available on Faiz Flix.
         </p>
 
         <form id="search-form" class="search-bar" novalidate>
@@ -118,6 +118,6 @@
       </div>
     </footer>
 
-    <script type="module" src="js/pages/search.js"></script>
+    <script type="module" src="js/pages/search.js?v=3"></script>
   </body>
 </html>

@@ -1,10 +1,12 @@
 import io
 import json
+import smtplib
 import socket
 import urllib.error
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -505,3 +507,170 @@ class WishlistAndAvailabilityTests(TestCase):
                 media_type="movie",
                 title="Duplicate Movie",
             )
+
+
+@override_settings(
+    ADMIN_NOTIFICATION_EMAIL="admin@faizflix.example",
+    DEFAULT_FROM_EMAIL="noreply@faizflix.example",
+    PORTAL_BASE_URL="http://127.0.0.1:8000",
+    MAILERS={
+        "default": {
+            "BACKEND": "django.core.mail.backends.locmem.EmailBackend",
+        }
+    },
+)
+class CatalogEmailNotificationTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user_a = User.objects.create_user(
+            email="alice@faizflix.example",
+            full_name="Alice Viewer",
+            password="StrongPassword!123",
+        )
+        self.user_b = User.objects.create_user(
+            email="bob@faizflix.example",
+            full_name="Bob Viewer",
+            password="StrongPassword!123",
+        )
+        self.user_c = User.objects.create_user(
+            email="charlie@faizflix.example",
+            full_name="Charlie Viewer",
+            password="StrongPassword!123",
+        )
+        self.superuser = User.objects.create_superuser(
+            email="admin@faizflix.example",
+            full_name="Faiz Admin",
+            password="AdminPassword!123",
+        )
+        self.wishlist_url = reverse("catalog:wishlist")
+
+    def _movie_payload(self):
+        return {
+            "provider": "tmdb",
+            "external_id": 157336,
+            "media_type": "movie",
+            "title": "Interstellar",
+            "release_year": "2014",
+        }
+
+    def test_wishlist_add_sends_admin_email_and_duplicate_does_not(self):
+        self.client.force_authenticate(user=self.user_a)
+        res = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+
+        self.assertEqual(len(mail.outbox), 1)
+        admin_email = mail.outbox[0]
+        self.assertEqual(admin_email.to, ["admin@faizflix.example"])
+        self.assertIn("Interstellar (2014)", admin_email.subject)
+        self.assertIn("Alice Viewer", admin_email.body)
+        self.assertIn("alice@faizflix.example", admin_email.body)
+
+        # Duplicate request returns 409 and sends no extra email.
+        dup = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.assertEqual(dup.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_mark_available_notifies_pending_requesters_individually(self):
+        self.client.force_authenticate(user=self.user_a)
+        self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+
+        self.client.force_authenticate(user=self.user_b)
+        self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+
+        # Charlie adds and then cancels — should NOT get the availability email.
+        self.client.force_authenticate(user=self.user_c)
+        req_c = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.client.post(reverse("catalog:wishlist-cancel", args=[req_c.data["id"]]), {}, format="json")
+
+        mail.outbox.clear()
+        content = CatalogContent.objects.get()
+
+        self.client.force_authenticate(user=self.superuser)
+        upd = self.client.post(
+            reverse("catalog:admin-update-availability", args=[content.id]),
+            {"availability_status": "AVAILABLE"},
+            format="json",
+        )
+        self.assertEqual(upd.status_code, status.HTTP_200_OK)
+
+        # Exactly 2 separate emails: Alice and Bob (never Charlie, never grouped).
+        self.assertEqual(len(mail.outbox), 2)
+        recipients = {tuple(msg.to) for msg in mail.outbox}
+        self.assertEqual(
+            recipients,
+            {("alice@faizflix.example",), ("bob@faizflix.example",)},
+        )
+        for msg in mail.outbox:
+            self.assertIn("Interstellar (2014)", msg.subject)
+            self.assertIn("wishlist.html", msg.body)
+
+        # Re-marking AVAILABLE does not send duplicate emails.
+        repeat = self.client.post(
+            reverse("catalog:admin-update-availability", args=[content.id]),
+            {"availability_status": "AVAILABLE"},
+            format="json",
+        )
+        self.assertEqual(repeat.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 2)
+
+    @patch("catalog.notifications.send_mail", side_effect=smtplib.SMTPException("SMTP down"))
+    def test_smtp_failure_does_not_rollback_wishlist_or_availability(self, _mock_send):
+        self.client.force_authenticate(user=self.user_a)
+        add_res = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.assertEqual(add_res.status_code, status.HTTP_201_CREATED)
+
+        content = CatalogContent.objects.get()
+        self.client.force_authenticate(user=self.superuser)
+        upd_res = self.client.post(
+            reverse("catalog:admin-update-availability", args=[content.id]),
+            {"availability_status": "AVAILABLE"},
+            format="json",
+        )
+        self.assertEqual(upd_res.status_code, status.HTTP_200_OK)
+        content.refresh_from_db()
+        self.assertEqual(
+            content.availability_status,
+            CatalogContent.AvailabilityStatus.AVAILABLE,
+        )
+
+    def test_superuser_can_mark_unrequested_content_available_and_block_requests(self):
+        upsert_url = reverse("catalog:admin-upsert-availability")
+        payload = {
+            **self._movie_payload(),
+            "availability_status": "AVAILABLE",
+        }
+
+        # Regular user cannot use the upsert availability endpoint.
+        self.client.force_authenticate(user=self.user_a)
+        forbidden = self.client.post(upsert_url, payload, format="json")
+        self.assertEqual(forbidden.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(CatalogContent.objects.count(), 0)
+
+        # Superuser marks Interstellar AVAILABLE with zero ContentRequest rows.
+        self.client.force_authenticate(user=self.superuser)
+        res = self.client.post(upsert_url, payload, format="json")
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["availability_status"], "AVAILABLE")
+        self.assertEqual(CatalogContent.objects.count(), 1)
+        self.assertEqual(ContentRequest.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+        # Regular user is now blocked from requesting it.
+        self.client.force_authenticate(user=self.user_a)
+        blocked = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Superuser toggles it back to UNAVAILABLE.
+        self.client.force_authenticate(user=self.superuser)
+        toggle_back = self.client.post(
+            upsert_url,
+            {**self._movie_payload(), "availability_status": "UNAVAILABLE"},
+            format="json",
+        )
+        self.assertEqual(toggle_back.status_code, status.HTTP_200_OK)
+        self.assertEqual(toggle_back.data["availability_status"], "UNAVAILABLE")
+
+        # User can now request it normally.
+        self.client.force_authenticate(user=self.user_a)
+        req_res = self.client.post(self.wishlist_url, self._movie_payload(), format="json")
+        self.assertEqual(req_res.status_code, status.HTTP_201_CREATED)

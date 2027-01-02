@@ -168,6 +168,7 @@ _EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 _EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 _EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 _EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
+_EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@example.com')
 ADMIN_NOTIFICATION_EMAIL = os.environ.get('ADMIN_NOTIFICATION_EMAIL', '')
 
@@ -181,6 +182,7 @@ if _EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend':
                 'username': _EMAIL_HOST_USER,
                 'password': _EMAIL_HOST_PASSWORD,
                 'use_tls': _EMAIL_USE_TLS,
+                'timeout': _EMAIL_TIMEOUT,
             },
         },
     }

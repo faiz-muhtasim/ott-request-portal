@@ -119,3 +119,12 @@ class UpdateAvailabilitySerializer(serializers.Serializer):
     availability_status = serializers.ChoiceField(
         choices=CatalogContent.AvailabilityStatus.choices,
     )
+
+
+class AdminUpsertAvailabilitySerializer(WishlistAddSerializer):
+    """Allows superusers to create/update availability for any catalog title without a request."""
+
+    availability_status = serializers.ChoiceField(
+        choices=CatalogContent.AvailabilityStatus.choices,
+        default=CatalogContent.AvailabilityStatus.AVAILABLE,
+    )

@@ -17,6 +17,9 @@
           <span class="brand-badge">Admin Studio</span>
         </div>
         <div class="topbar-actions">
+          <a href="search.html" class="btn btn-primary" style="padding: 0.46rem 0.9rem; font-size: 0.85rem; text-decoration: none;">
+            Search &amp; Add Content
+          </a>
           <span id="admin-identity" class="identity-label"></span>
           <button id="refresh-btn" type="button" class="btn btn-secondary">
             Refresh
@@ -96,8 +99,13 @@
       <!-- D. Content Requests & Availability -->
       <section class="card section-card" aria-labelledby="content-heading">
         <div class="section-header">
-          <h2 id="content-heading">Content Requests &amp; Availability</h2>
-          <span id="content-count" class="count-pill">0</span>
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            <h2 id="content-heading">Content Requests &amp; Availability</h2>
+            <span id="content-count" class="count-pill">0</span>
+          </div>
+          <a href="search.html" class="btn btn-success" style="text-decoration: none;">
+            + Add Available Title
+          </a>
         </div>
 
         <form id="content-filter-form" class="row-actions" style="margin-bottom: 1rem;">

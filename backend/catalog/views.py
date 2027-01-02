@@ -8,12 +8,17 @@ from rest_framework.views import APIView
 from accounts.permissions import IsSuperuser
 
 from .models import CatalogContent, ContentRequest
+from .notifications import (
+    send_admin_wishlist_request_notification,
+    send_content_available_notifications,
+)
 from .providers import (
     CatalogConfigurationError,
     CatalogTimeoutError,
     CatalogUpstreamError,
 )
 from .serializers import (
+    AdminUpsertAvailabilitySerializer,
     AvailabilityQuerySerializer,
     CatalogSearchQuerySerializer,
     ContentRequestSerializer,
@@ -223,6 +228,8 @@ class WishlistView(APIView):
                     status=status.HTTP_409_CONFLICT,
                 )
 
+        send_admin_wishlist_request_notification(content_request)
+
         return Response(
             ContentRequestSerializer(content_request).data,
             status=status.HTTP_201_CREATED,
@@ -356,6 +363,8 @@ class AdminUpdateAvailabilityView(APIView):
         new_status = serializer.validated_data["availability_status"]
         now = timezone.now()
 
+        recipients_to_notify: list[dict] = []
+
         with transaction.atomic():
             content = (
                 CatalogContent.objects.select_for_update().filter(id=pk).first()
@@ -366,6 +375,7 @@ class AdminUpdateAvailabilityView(APIView):
                     status=status.HTTP_404_NOT_FOUND,
                 )
 
+            previous_status = content.availability_status
             content.availability_status = new_status
             content.availability_updated_at = now
             content.availability_updated_by = request.user
@@ -380,13 +390,25 @@ class AdminUpdateAvailabilityView(APIView):
 
             # Synchronize all non-cancelled requests for this title.
             if new_status == CatalogContent.AvailabilityStatus.AVAILABLE:
-                content.requests.filter(status=ContentRequest.Status.PENDING).update(
-                    status=ContentRequest.Status.AVAILABLE
-                )
+                pending_qs = content.requests.filter(
+                    status=ContentRequest.Status.PENDING
+                ).select_related("user")
+                if previous_status != CatalogContent.AvailabilityStatus.AVAILABLE:
+                    recipients_to_notify = [
+                        {"email": req.user.email, "full_name": req.user.full_name}
+                        for req in pending_qs
+                    ]
+                pending_qs.update(status=ContentRequest.Status.AVAILABLE)
             else:
                 content.requests.filter(status=ContentRequest.Status.AVAILABLE).update(
                     status=ContentRequest.Status.PENDING
                 )
+
+        if recipients_to_notify:
+            send_content_available_notifications(
+                content=content,
+                recipients=recipients_to_notify,
+            )
 
         return Response(
             {
@@ -395,6 +417,91 @@ class AdminUpdateAvailabilityView(APIView):
                 "availability_status": content.availability_status,
                 "availability_updated_at": content.availability_updated_at,
                 "detail": f"Updated availability for '{content.title}' to {content.availability_status}.",
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdminUpsertContentAvailabilityView(APIView):
+    """Superuser endpoint to mark a searched catalog title available/unavailable without any request."""
+
+    permission_classes = [IsSuperuser]
+
+    def post(self, request):
+        serializer = AdminUpsertAvailabilitySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        new_status = data["availability_status"]
+        now = timezone.now()
+        recipients_to_notify: list[dict] = []
+
+        with transaction.atomic():
+            content, _created = CatalogContent.objects.select_for_update().get_or_create(
+                provider=data["provider"],
+                external_id=data["external_id"],
+                media_type=data["media_type"],
+                defaults={
+                    "title": data["title"],
+                    "overview": data["overview"],
+                    "release_date": data["release_date"],
+                    "release_year": data["release_year"],
+                    "original_language": data["original_language"],
+                    "poster_path": data["poster_path"],
+                    "poster_url": data["poster_url"],
+                    "backdrop_path": data["backdrop_path"],
+                    "rating": data["rating"],
+                    "genres": data["genres"],
+                    "availability_status": new_status,
+                    "availability_updated_at": now,
+                    "availability_updated_by": request.user,
+                },
+            )
+
+            previous_status = content.availability_status
+            if not _created:
+                content.availability_status = new_status
+                content.availability_updated_at = now
+                content.availability_updated_by = request.user
+                content.save(
+                    update_fields=[
+                        "availability_status",
+                        "availability_updated_at",
+                        "availability_updated_by",
+                        "updated_at",
+                    ]
+                )
+
+            if new_status == CatalogContent.AvailabilityStatus.AVAILABLE:
+                pending_qs = content.requests.filter(
+                    status=ContentRequest.Status.PENDING
+                ).select_related("user")
+                if _created or previous_status != CatalogContent.AvailabilityStatus.AVAILABLE:
+                    recipients_to_notify = [
+                        {"email": req.user.email, "full_name": req.user.full_name}
+                        for req in pending_qs
+                    ]
+                pending_qs.update(status=ContentRequest.Status.AVAILABLE)
+            else:
+                content.requests.filter(status=ContentRequest.Status.AVAILABLE).update(
+                    status=ContentRequest.Status.PENDING
+                )
+
+        if recipients_to_notify:
+            send_content_available_notifications(
+                content=content,
+                recipients=recipients_to_notify,
+            )
+
+        return Response(
+            {
+                "id": content.id,
+                "provider": content.provider,
+                "external_id": content.external_id,
+                "media_type": content.media_type,
+                "title": content.title,
+                "availability_status": content.availability_status,
+                "availability_updated_at": content.availability_updated_at,
+                "detail": f"Marked '{content.title}' as {content.availability_status}.",
             },
             status=status.HTTP_200_OK,
         )

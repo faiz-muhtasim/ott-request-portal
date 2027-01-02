@@ -49,7 +49,7 @@ def generate_otp_code() -> str:
 
 
 def send_otp_email(*, email: str, full_name: str, otp_code: str) -> None:
-    subject = "Verify your email for OTT Request Portal"
+    subject = "Verify your email for Faiz Flix"
     message = (
         f"Hello {full_name},\n\n"
         f"Your verification code is: {otp_code}\n\n"
@@ -76,7 +76,7 @@ def send_admin_registration_notification(
         )
         return False
 
-    subject = "New OTT Request Portal registration awaiting approval"
+    subject = "New Faiz Flix registration awaiting approval"
     verified_at = (
         registration_request.email_verified_at.isoformat()
         if registration_request.email_verified_at
@@ -108,7 +108,7 @@ def send_admin_registration_notification(
 def send_account_activated_email(*, email: str, full_name: str) -> bool:
     base_url = getattr(settings, "PORTAL_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
     login_url = f"{base_url}/login.html"
-    subject = "Your OTT Request Portal account is now active"
+    subject = "Your Faiz Flix account is now active"
     message = (
         f"Hello {full_name},\n\n"
         "Good news! Your registration request has been approved and your account is now active.\n\n"
@@ -134,13 +134,13 @@ def send_registration_rejected_email(
     full_name: str,
     rejection_reason: str | None = None,
 ) -> bool:
-    subject = "Update on your OTT Request Portal registration"
+    subject = "Update on your Faiz Flix registration"
     reason_block = (
         f"\nReason: {rejection_reason}\n" if rejection_reason else "\n"
     )
     message = (
         f"Hello {full_name},\n\n"
-        "Your registration request for the OTT Request Portal was not approved at this time."
+        "Your registration request for Faiz Flix was not approved at this time."
         f"{reason_block}\n"
         "If you think this was a mistake, please contact the administrator.\n"
     )

@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     AdminContentRequestsView,
     AdminUpdateAvailabilityView,
+    AdminUpsertContentAvailabilityView,
     CancelContentRequestView,
     CatalogSearchView,
     ContentAvailabilityView,
@@ -24,6 +25,11 @@ urlpatterns = [
         "admin/requests/",
         AdminContentRequestsView.as_view(),
         name="admin-content-requests",
+    ),
+    path(
+        "admin/content/availability/",
+        AdminUpsertContentAvailabilityView.as_view(),
+        name="admin-upsert-availability",
     ),
     path(
         "admin/content/<int:pk>/availability/",
